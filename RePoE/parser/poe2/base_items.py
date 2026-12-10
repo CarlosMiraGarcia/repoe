@@ -30,8 +30,15 @@ def _add_if_not_zero(value: int, key: str, obj: Dict[str, Any]) -> None:
         obj[key] = value
 
 
-def _convert_requirements(attribute_requirements: Optional[DatRecord], drop_level: int) -> Optional[Dict[str, int]]:
+def _convert_requirements(
+    attribute_requirements: Optional[DatRecord],
+    drop_level: int,
+    item_class: str,
+) -> Optional[Dict[str, int]]:
     if attribute_requirements is None:
+        # These accessory bases can require a level without an attribute row.
+        if item_class in {"Ring", "Amulet", "Belt"} and drop_level > 1:
+            return {"strength": 0, "dexterity": 0, "intelligence": 0, "level": drop_level}
         return None
     return {
         "strength": attribute_requirements["ReqStr"],
@@ -186,6 +193,7 @@ class base_items(Parser_Module):
                 "requirements": _convert_requirements(
                     attribute_requirements[item_id],
                     item["DropLevel"],
+                    item_class,
                 ),
                 "properties": properties,
                 "release_state": get_release_state(item_id).name,
